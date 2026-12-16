@@ -7,90 +7,221 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
-/**
- * Menyusun daftar belanja dari bahan-bahan semua menu di meal planner pada satu minggu.
- * Bahan yang sama (nama + satuan) digabung, jumlah & harga disesuaikan dengan porsi.
- */
 class ShoppingListGenerator
 {
-    /** Satuan sendok dibulatkan ke kelipatan 0,5. */
-    private const SPOON_UNITS = ['sdm', 'sdt'];
-
-    /** Satuan timbangan/takaran yang boleh pecahan. Satuan lain (buah, butir, ikat...) dibulatkan ke atas. */
-    private const MEASURED_UNITS = ['gram', 'gr', 'g', 'kg', 'ml', 'liter', 'l', 'ons'];
+    public function __construct(
+        private UnitConverter $converter
+    ) {}
 
     /**
-     * @return array{meals: int, items: int}
+     * Generate daftar belanja berdasarkan:
+     * 1. Kebutuhan Meal Planner minggu terpilih.
+     * 2. Seluruh stok My Pantry milik user.
+     * @return array{
+     * }
      */
     public function generate(User $user, Carbon $weekStart): array
     {
         $week = $weekStart->toDateString();
 
+        // STEP 1: Ambil seluruh menu pada minggu terpilih.
         $plans = $user->mealPlans()
             ->with('recipe.ingredients')
-            ->whereBetween('plan_date', [$week, $weekStart->copy()->endOfWeek()->toDateString()])
+            ->whereBetween('plan_date', [
+                $week,
+                $weekStart->copy()->endOfWeek()->toDateString(),
+            ])
             ->get();
 
         if ($plans->isEmpty()) {
-            return ['meals' => 0, 'items' => 0];
+            return [
+                'meals' => 0,
+                'items' => 0,
+                'covered' => 0,
+                'matched' => 0,
+            ];
         }
 
-        $aggregated = [];
+        // STEP 2: Gabungkan kebutuhan bahan dari seluruh resep. Semua jumlah dikonversi ke satuan dasar.
+        $requirements = [];
 
         foreach ($plans as $plan) {
             $ratio = $plan->servingRatio();
 
             foreach ($plan->recipe->ingredients as $ingredient) {
-                $key = $this->key($ingredient->name, $ingredient->unit);
+                if ($ingredient->quantity === null || $ingredient->quantity <= 0) {continue;}
+                $name = Str::ucfirst(trim($ingredient->name));
+                $converted = $this->converter->toBase(
+                    (float) $ingredient->quantity * $ratio,
+                    $ingredient->unit
+                );
 
-                $aggregated[$key] ??= ['name' => Str::ucfirst(trim($ingredient->name)), 'unit' => $ingredient->unit, 'quantity' => 0, 'price' => 0];
-                $aggregated[$key]['quantity'] += ($ingredient->quantity ?? 0) * $ratio;
-                $aggregated[$key]['price'] += $ingredient->price * $ratio;
+                $key = $this->converter->matchingKey(
+                    $ingredient->name,
+                    $ingredient->unit
+                );
+
+                if (! isset($requirements[$key])) {
+                    $requirements[$key] = [
+                        'name' => $name,
+                        'normalized_name' => $this->converter
+                            ->normalizeName($ingredient->name),
+                        'dimension' => $converted['dimension'],
+                        'quantity_base' => 0,
+                        'unit' => $converted['display_unit'],
+                        'base_unit' => $converted['base_unit'],
+                        'price' => 0,
+                    ];
+                }
+
+                $requirements[$key]['quantity_base'] +=
+                    $converted['quantity'];
+
+                $requirements[$key]['price'] +=
+                    $ingredient->price * $ratio;
             }
         }
 
-        DB::transaction(function () use ($user, $week, &$aggregated) {
-            // Hasil generate sebelumnya yang belum dibeli diganti dengan hasil terbaru
-            $user->shoppingItems()->where('week_start', $week)->where('source', 'meal_plan')->where('is_purchased', false)->delete();
+        // STEP 3: Ambil SEMUA stok Pantry milik user. Tidak dibatasi minggu atau tanggal.
+        $pantryItems = $user->pantryItems()->get();
+        $pantryStock = [];
 
-            $alreadyBought = $user->shoppingItems()->where('week_start', $week)->where('is_purchased', true)
+        foreach ($pantryItems as $pantry) {
+            if ($pantry->quantity <= 0) {
+                continue;
+            }
+
+            $converted = $this->converter->toBase(
+                (float) $pantry->quantity,
+                $pantry->unit
+            );
+
+            $key = $this->converter->matchingKey(
+                $pantry->name,
+                $pantry->unit
+            );
+
+            $pantryStock[$key] ??= 0;
+            $pantryStock[$key] += $converted['quantity'];
+        }
+        
+        // STEP 4: Hitung kebutuhan yang belum tersedia.
+        $shoppingItems = [];
+        $covered = 0;
+        $matched = 0;
+
+        foreach ($requirements as $key => $requirement) {
+            $needed = $requirement['quantity_base'];
+            $available = $pantryStock[$key] ?? 0;
+
+            if ($available > 0) {
+                $matched++;
+            }
+
+            $remaining = max(0, $needed - $available);
+            
+            // Semua kebutuhan sudah tersedia. Tidak perlu masuk Shopping List.
+            if ($remaining <= 0.000001) {
+                $covered++;
+                continue;
+            }
+
+
+            // Ubah jumlah kekurangan kembali ke satuan yang digunakan resep.
+            $displayQuantity = $this->converter->fromBase(
+                $remaining,
+                $requirement['unit']
+            );
+
+            // Hitung harga secara proporsional berdasarkan jumlah yang perlu dibeli.
+            $shortageRatio = $needed > 0
+                ? min(1, $remaining / $needed)
+                : 0;
+
+            $estimatedPrice = (int) (
+                ceil(
+                    ($requirement['price'] * $shortageRatio) / 500
+                ) * 500
+            );
+
+            // Catatan sumber stok Pantry.
+            $note = null;
+
+            if ($available > 0) {
+                $availableDisplay = $this->converter->fromBase(
+                    $available,
+                    $requirement['unit']
+                );
+
+                $note = 'Stok pantry: '
+                    . $this->formatQuantity($availableDisplay)
+                    . ' '
+                    . $requirement['unit'];
+            }
+
+            $shoppingItems[$key] = [
+                'name' => $requirement['name'],
+                'unit' => $requirement['unit'],
+                'quantity' => round($displayQuantity, 2),
+                'estimated_price' => $estimatedPrice,
+                'note' => $note,
+            ];
+        }
+
+        // STEP 5: Simpan hasil ke database. Item yang sudah dibeli tidak dihapus. Item generated yang belum dibeli diperbarui.
+        DB::transaction(function () use (
+            $user,
+            $week,
+            &$shoppingItems
+        ) {
+            $user->shoppingItems()
+                ->where('week_start', $week)
+                ->where('source', 'meal_plan')
+                ->where('is_purchased', false)
+                ->delete();
+
+            $alreadyBought = $user->shoppingItems()
+                ->where('week_start', $week)
+                ->where('is_purchased', true)
                 ->get()
-                ->map(fn ($item) => $this->key($item->name, $item->unit))
+                ->map(fn ($item) => $this->converter->matchingKey(
+                    $item->name,
+                    $item->unit
+                ))
                 ->all();
 
-            $aggregated = array_diff_key($aggregated, array_flip($alreadyBought));
+            $shoppingItems = array_diff_key(
+                $shoppingItems,
+                array_flip($alreadyBought)
+            );
 
-            foreach ($aggregated as $row) {
+            foreach ($shoppingItems as $item) {
                 $user->shoppingItems()->create([
                     'week_start' => $week,
-                    'name' => $row['name'],
-                    'unit' => $row['unit'],
-                    'quantity' => $this->roundQuantity($row['quantity'], $row['unit']),
-                    'estimated_price' => (int) (ceil($row['price'] / 500) * 500),
+                    'name' => $item['name'],
+                    'unit' => $item['unit'],
+                    'quantity' => $item['quantity'],
+                    'estimated_price' => $item['estimated_price'],
+                    'note' => $item['note'],
                     'source' => 'meal_plan',
+                    'is_purchased' => false,
                 ]);
             }
         });
 
-        return ['meals' => $plans->count(), 'items' => count($aggregated)];
+        return [
+            'meals' => $plans->count(),
+            'items' => count($shoppingItems),
+            'covered' => $covered,
+            'matched' => $matched,
+        ];
     }
 
-    /** Bulatkan jumlah agar wajar dibeli: 13,33 buah -> 14 buah, 0,67 sdt -> 1 sdt, 333,3 gram -> 335 gram. */
-    private function roundQuantity(float $quantity, ?string $unit): ?float
+    private function formatQuantity(float $quantity): string
     {
-        if ($quantity <= 0) {
-            return null;
-        }
-
-        return match (true) {
-            in_array(Str::lower((string) $unit), self::SPOON_UNITS, true) => ceil($quantity * 2) / 2,
-            in_array(Str::lower((string) $unit), self::MEASURED_UNITS, true) => $quantity >= 10 ? ceil($quantity / 5) * 5 : round($quantity, 1),
-            default => ceil(round($quantity, 2)),
-        };
-    }
-
-    private function key(string $name, ?string $unit): string
-    {
-        return Str::lower(trim($name)).'|'.Str::lower(trim((string) $unit));
+        return rtrim(
+            rtrim(number_format($quantity, 2, '.', ''), '0'),
+            '.'
+        );
     }
 }

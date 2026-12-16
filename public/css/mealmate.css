@@ -501,3 +501,48 @@ footer.app-footer { color: var(--mm-muted); font-size: .8125rem; padding: 1.25re
     border-radius: var(--mm-radius-sm);
     background: #f4faf6;
 }
+
+/* ==========================================
+   SMART SHOPPING LIST
+========================================== */
+
+.smart-shopping-tip {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 20px;
+    border-radius: var(--mm-radius);
+    border: 1px solid #e4f1e8;
+    background: linear-gradient(
+        110deg,
+        #effaf4,
+        #fff8ed
+    );
+}
+
+.smart-shopping-icon {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 15px;
+    background: var(--mm-primary-soft);
+    color: var(--mm-primary-dark);
+    font-size: 1.2rem;
+}
+
+.smart-shopping-content {
+    flex: 1;
+    min-width: 0;
+    line-height: 1.6;
+}
+
+.smart-shopping-content .fw-bold {
+    margin-bottom: 3px;
+}

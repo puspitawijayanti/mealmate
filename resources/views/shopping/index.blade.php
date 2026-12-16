@@ -9,11 +9,11 @@
 @endphp
 
 @section('content')
-    <x-page-header title="Daftar Belanja" subtitle="Disusun otomatis dari meal planner, bisa ditambah manual juga.">
-        <form method="POST" action="{{ route('shopping.generate') }}" @if ($summary['total']) data-confirm="Item hasil generate yang belum dibeli akan disusun ulang dari meal planner minggu ini. Lanjutkan?" @endif>
+    <x-page-header title="Smart Shopping List" subtitle="Belanja lebih cerdas dengan menghitung kebutuhan menu dan seluruh stok yang tersedia di My Pantry.">
+        <form method="POST" action="{{ route('shopping.generate') }}" data-confirm="Daftar belanja akan dihitung ulang berdasarkan kebutuhan Meal Planner dan seluruh stok My Pantry. Item yang sudah dibeli tetap dipertahankan. Lanjutkan?">
             @csrf
             <input type="hidden" name="week" value="{{ $week }}">
-            <button class="btn btn-soft"><i class="bi bi-magic me-1"></i> Generate dari Planner</button>
+            <button class="btn btn-soft"><i class="bi bi-stars me-1"></i>Smart Generate</button>
         </form>
         <form method="POST" action="{{ route('shopping.record-expense') }}" data-confirm="Total item yang sudah dibeli ({{ rupiah($summary['spent']) }}) akan dicatat sebagai pengeluaran hari ini.">
             @csrf
@@ -25,7 +25,13 @@
     <div class="mb-4">
         <x-week-nav route="shopping.index" :week-start="$weekStart" :week-end="$weekEnd" />
     </div>
-
+    <div class="smart-shopping-tip mb-4">
+        <div class="smart-shopping-icon"><i class="bi bi-stars"></i></div>
+        <div>
+            <div class="fw-bold">Shopping smarter, not more! 🌿</div>
+            <div class="small text-muted"> Smart Shopping List akan membandingkan kebutuhan bahan dari Meal Planner dengan seluruh stok My Pantry. Satuan seperti kg dan gram juga akan dikonversi otomatis.</div>
+        </div>
+    </div>
     <div class="row g-4">
         <div class="col-lg-4 order-lg-2">
             <div class="card mb-4">
