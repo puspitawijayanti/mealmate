@@ -55,7 +55,7 @@ php artisan test
 ## Deploy ke VPS (ringkas)
 Ubuntu + Nginx + PHP-FPM 8.3+ (ekstensi `mbstring xml curl zip mysql gd bcmath intl`) + MySQL + Composer:
 ```bash
-git clone <repo> /var/www/mealmate && cd /var/www/mealmate
+git clone https://github.com/puspitawijayanti/mealmate.git /var/www/mealmate && cd /var/www/mealmate
 composer install --no-dev --optimize-autoloader
 cp .env.example .env   # APP_ENV=production, APP_DEBUG=false, APP_URL, DB_*
 php artisan key:generate && php artisan migrate --seed --force && php artisan storage:link
