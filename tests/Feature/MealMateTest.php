@@ -209,7 +209,13 @@ class MealMateTest extends TestCase
         $this->post(route('shopping.generate'))->assertRedirect();
         $egg = $user->shoppingItems()->where('name', 'Telur ayam')->first();
         $this->assertEquals(4, $egg->quantity); // 2 butir x (4/2 porsi)
+        $this->assertSame('butir', $egg->unit);
         $this->assertSame(8000, $egg->estimated_price);
+
+        // Takaran sendok dibelanjakan per kemasan: 4 sdm kecap manis -> 1 botol, bukan pecahan ml/sdm
+        $kecap = $user->shoppingItems()->where('name', 'Kecap manis')->first();
+        $this->assertEquals(1, $kecap->quantity);
+        $this->assertSame('botol', $kecap->unit);
 
         $this->patch(route('shopping.toggle', $egg))->assertRedirect();
         $this->assertTrue($egg->fresh()->is_purchased, 'toggle gagal');

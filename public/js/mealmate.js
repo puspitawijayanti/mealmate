@@ -8,7 +8,6 @@
         // Toast notifikasi flash message
         document.querySelectorAll('.toast').forEach((el) => bootstrap.Toast.getOrCreateInstance(el, { delay: 4500 }).show());
 
-        // Bootstrap tooltip
         document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((el) => new bootstrap.Tooltip(el));
 
         // Topbar diberi garis saat halaman di-scroll
@@ -106,7 +105,7 @@
         });
     }
 
-    /** Tombol "+ Tambah" di slot meal planner mengisi otomatis tanggal & waktu makan. */
+    /** Tombol "+ Tambah" di planner mengisi tanggal & waktu makan. */
     function initPlannerModal() {
         const modalEl = document.getElementById('addPlanModal');
         if (!modalEl) return;

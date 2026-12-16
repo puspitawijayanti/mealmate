@@ -1,6 +1,4 @@
-/* =========================================================
-   MealMate — tema UI di atas Bootstrap 5
-   ========================================================= */
+/* MealMate — tema UI di atas Bootstrap 5 */
 :root {
     --mm-primary: #10b981;
     --mm-primary-dark: #047857;
@@ -410,9 +408,7 @@ footer.app-footer { color: var(--mm-muted); font-size: .8125rem; padding: 1.25re
     .table > :not(caption) > * > * { padding: .7rem .75rem; }
 }
 
-/* ==========================================
-   MY PANTRY
-========================================== */
+/* ---------- My Pantry ---------- */
 
 .pantry-tip {
     display: flex;
@@ -502,9 +498,7 @@ footer.app-footer { color: var(--mm-muted); font-size: .8125rem; padding: 1.25re
     background: #f4faf6;
 }
 
-/* ==========================================
-   SMART SHOPPING LIST
-========================================== */
+/* ---------- Smart Shopping List ---------- */
 
 .smart-shopping-tip {
     display: flex;

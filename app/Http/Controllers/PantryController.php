@@ -2,16 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\View\View;
 use App\Models\PantryItem;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class PantryController extends Controller
 {
-    /**
-     * Menampilkan seluruh bahan milik user.
-     */
     public function index(Request $request): View
     {
         $baseQuery = $request->user()->pantryItems();
@@ -22,7 +19,7 @@ class PantryController extends Controller
                 fn ($query) => $query->where(
                     'name',
                     'like',
-                    '%' . $request->input('q') . '%'
+                    '%'.$request->input('q').'%'
                 )
             )
             ->when(
@@ -74,9 +71,6 @@ class PantryController extends Controller
         ]);
     }
 
-    /**
-     * Menampilkan form tambah bahan.
-     */
     public function create(): View
     {
         return view('pantry.create', [
@@ -86,9 +80,6 @@ class PantryController extends Controller
         ]);
     }
 
-    /**
-     * Menyimpan bahan baru.
-     */
     public function store(Request $request): RedirectResponse
     {
         $request->user()->pantryItems()->create(
@@ -100,9 +91,6 @@ class PantryController extends Controller
             ->with('success', 'Bahan berhasil ditambahkan ke pantry.');
     }
 
-    /**
-     * Menampilkan form edit.
-     */
     public function edit(
         Request $request,
         int $pantry
@@ -114,9 +102,6 @@ class PantryController extends Controller
         return view('pantry.edit', compact('item'));
     }
 
-    /**
-     * Memperbarui bahan.
-     */
     public function update(
         Request $request,
         int $pantry
@@ -134,9 +119,6 @@ class PantryController extends Controller
             ->with('success', 'Data bahan berhasil diperbarui.');
     }
 
-    /**
-     * Menghapus bahan.
-     */
     public function destroy(
         Request $request,
         int $pantry
@@ -151,12 +133,9 @@ class PantryController extends Controller
 
         return redirect()
             ->route('pantry.index')
-            ->with('success', '"' . $name . '" dihapus dari pantry.');
+            ->with('success', '"'.$name.'" dihapus dari pantry.');
     }
 
-    /**
-     * Validasi seluruh input Pantry.
-     */
     private function validatedData(Request $request): array
     {
         return $request->validate([

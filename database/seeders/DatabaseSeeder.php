@@ -8,9 +8,42 @@ use App\Models\User;
 use App\Services\ShoppingListGenerator;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
+    // Foto resep di resources/images
+    private const RECIPE_PHOTOS = [
+        'Nasi Goreng Kampung' => 'Nasi-Goreng-Kampung.jpg',
+        'Ayam Geprek Sambal Bawang' => 'ayam-geprek-sambal-bawang.jpg',
+        'Sayur Asem Jakarta' => 'Sayur-asem.jpg',
+        'Soto Ayam Lamongan' => 'Soto-Ayam-Lamongan.jpg',
+        'Oatmeal Pisang Madu' => 'Oatmel-Pisang-Madu.jpg',
+        'Roti Telur Keju' => 'Roti-telur-keju.jpg',
+        'Tumis Kangkung Terasi' => 'Kangkung.jpg',
+        'Tempe Mendoan' => 'Mendoan.jpg',
+        'Es Teh Lemon' => 'Lemon-Tea.jpg',
+        'Puding Coklat Susu' => 'Puding-coklat.jpg',
+        'Capcay Kuah Seafood' => 'Capcay-Kuah-Seafood.jpg',
+        'Mie Goreng Jawa' => 'Mie-Goreng-Jawa.jpg',
+        'Smoothie Bowl Buah Naga' => 'Smoothies-buah-naga.jpg',
+        'Salad Sayur Wijen' => 'Salad-Sayur-Wijen.jpg',
+        'Pisang Goreng Kremes' => 'Pisang-Goreng-Kremes.jpg',
+        'Rendang Daging Sapi' => 'Rendang.jpg',
+        'Bubur Ayam Kampus' => 'Bubur-Ayam-Kampus.jpg',
+        'Pecel Sayur Madiun' => 'Nasi-pecel.jpg',
+        'Klepon Gula Merah' => 'Klepon-Gula-Merah.jpg',
+        'Ayam Bakar Kecap' => 'Ayam-Bakar-Kecap.jpg',
+        'Wedang Jahe Serai' => 'Jahe.jpg',
+        'Sop Iga Sapi' => 'Sop-iga-sapi.jpg',
+        'Nasi Uduk Betawi' => 'Nasi-uduk.jpg',
+        'Cumi Saus Padang' => 'Cumi.jpg',
+        'Cireng Bumbu Rujak' => 'Cireng.jpg',
+        'Pepes Tahu Jamur' => 'Pepes-tahu-telur.jpg',
+        'Es Kopi Susu Gula Aren' => 'Es-Kopi-Susu-Gula-Aren.jpg',
+    ];
+
     /**
      * Seed the application's database.
      */
@@ -27,7 +60,7 @@ class DatabaseSeeder extends Seeder
             $this->seedMealPlans($user, $recipes, weeksBack: 1, weeksAhead: 1, density: 0.6);
         }
 
-        // Stok dapur diisi dulu supaya daftar belanja hanya berisi bahan yang kurang
+        // Pantry diisi dulu agar daftar belanja hanya berisi bahan yang kurang
         foreach ([$users['demo'], ...$users['others']] as $user) {
             $this->seedPantry($user);
             $this->seedShopping($user);
@@ -206,10 +239,25 @@ class DatabaseSeeder extends Seeder
             ], $ingredients));
 
             $recipe->recalculateCost();
+            $this->attachPhoto($recipe);
             $recipes[$name] = $recipe;
         }
 
         return $recipes;
+    }
+
+    private function attachPhoto(Recipe $recipe): void
+    {
+        $file = self::RECIPE_PHOTOS[$recipe->name] ?? null;
+        $source = $file ? resource_path('images/'.$file) : null;
+
+        if (! $source || ! is_file($source)) {
+            return;
+        }
+
+        $path = 'recipes/'.Str::slug($recipe->name).'.'.pathinfo($source, PATHINFO_EXTENSION);
+        Storage::disk('public')->put($path, file_get_contents($source));
+        $recipe->update(['image' => $path]);
     }
 
     private function seedMealPlans(User $user, array $recipes, int $weeksBack, int $weeksAhead, float $density = 1.0): void
@@ -255,7 +303,7 @@ class DatabaseSeeder extends Seeder
 
     private function seedPantry(User $user): void
     {
-        // [nama, satuan, jumlah min, jumlah maks, kelipatan, stok minimum, lokasi, kedaluwarsa (hari dari sekarang) min/maks atau null]
+        // [nama, satuan, jumlah min, maks, kelipatan, stok minimum, lokasi, kedaluwarsa (hari)]
         $pool = [
             ['Beras', 'kg', 1, 5, 1, 1, 'Lemari penyimpanan', null],
             ['Telur ayam', 'butir', 2, 12, 1, 4, 'Kulkas', [5, 20]],

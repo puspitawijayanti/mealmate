@@ -6,6 +6,7 @@ use App\Models\ShoppingItem;
 use App\Services\ShoppingListGenerator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
@@ -24,7 +25,7 @@ class ShoppingItemController extends Controller
                 fn ($q) => $q->where(
                     'name',
                     'like',
-                    '%' . $request->q . '%'
+                    '%'.$request->q.'%'
                 )
             )
             ->when(
@@ -65,7 +66,6 @@ class ShoppingItemController extends Controller
         ]);
     }
 
-    // Menambahkan item belanja secara manual.
     public function store(Request $request): RedirectResponse
     {
         $weekStart = $this->resolveShoppingWeek($request);
@@ -83,7 +83,6 @@ class ShoppingItemController extends Controller
             ->with('success', 'Item belanja ditambahkan.');
     }
 
-    // Menampilkan form edit.
     public function edit(ShoppingItem $shoppingItem): View
     {
         Gate::authorize('update', $shoppingItem);
@@ -93,7 +92,6 @@ class ShoppingItemController extends Controller
         ]);
     }
 
-    // Memperbarui item belanja.
     public function update(
         Request $request,
         ShoppingItem $shoppingItem
@@ -119,7 +117,6 @@ class ShoppingItemController extends Controller
             ->with('success', 'Item belanja diperbarui.');
     }
 
-    // Mengubah status pembelian.
     public function toggle(
         ShoppingItem $shoppingItem
     ): RedirectResponse {
@@ -136,7 +133,6 @@ class ShoppingItemController extends Controller
         return back();
     }
 
-    // Menghapus item belanja.
     public function destroy(
         ShoppingItem $shoppingItem
     ): RedirectResponse {
@@ -147,11 +143,10 @@ class ShoppingItemController extends Controller
 
         return back()->with(
             'success',
-            'Item "' . $name . '" dihapus.'
+            'Item "'.$name.'" dihapus.'
         );
     }
 
-    // Generate Smart Shopping List. Menghitung kebutuhan Meal Planner dikurangi seluruh stok My Pantry.
     public function generate(
         Request $request,
         ShoppingListGenerator $generator
@@ -182,15 +177,15 @@ class ShoppingItemController extends Controller
         }
 
         $message = $result['items']
-            . ' bahan berhasil dimasukkan ke Shopping List. ';
+            .' bahan berhasil dimasukkan ke Shopping List. ';
 
         $message .= $result['covered']
-            . ' kebutuhan sudah terpenuhi oleh stok Pantry.';
+            .' kebutuhan sudah terpenuhi oleh stok Pantry.';
 
         if ($result['matched'] > 0) {
             $message .= ' '
-                . $result['matched']
-                . ' jenis bahan berhasil dicocokkan dengan Pantry.';
+                .$result['matched']
+                .' jenis bahan berhasil dicocokkan dengan Pantry.';
         }
 
         return redirect()
@@ -200,7 +195,7 @@ class ShoppingItemController extends Controller
             ->with('success', $message);
     }
 
-    // Mencatat item yang sudah dibeli sebagai pengeluaran.
+    // Item yang sudah dibeli dicatat sebagai satu pengeluaran
     public function recordExpense(Request $request): RedirectResponse
     {
         $user = $request->user();
@@ -220,9 +215,9 @@ class ShoppingItemController extends Controller
 
         $user->expenses()->create([
             'title' => 'Belanja mingguan '
-                . $weekStart->translatedFormat('d M')
-                . ' - '
-                . $weekStart->copy()->endOfWeek()->translatedFormat('d M Y'),
+                .$weekStart->translatedFormat('d M')
+                .' - '
+                .$weekStart->copy()->endOfWeek()->translatedFormat('d M Y'),
             'category' => 'bahan_makanan',
             'amount' => $total,
             'spent_at' => now()->toDateString(),
@@ -234,12 +229,11 @@ class ShoppingItemController extends Controller
             ->with(
                 'success',
                 'Pengeluaran belanja '
-                . rupiah($total)
-                . ' berhasil dicatat.'
+                .rupiah($total)
+                .' berhasil dicatat.'
             );
     }
 
-    // Validasi item belanja.
     private function validateItem(Request $request): array
     {
         $data = $request->validate([
@@ -285,11 +279,10 @@ class ShoppingItemController extends Controller
         return $data;
     }
 
-    // Menentukan awal minggu.
-    private function resolveShoppingWeek(Request $request): \Illuminate\Support\Carbon
+    private function resolveShoppingWeek(Request $request): Carbon
     {
         $date = $request->input('week')
-            ? \Illuminate\Support\Carbon::parse($request->input('week'))
+            ? Carbon::parse($request->input('week'))
             : now();
 
         return $date->startOfWeek();
