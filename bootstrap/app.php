@@ -17,6 +17,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => EnsureUserHasRole::class,
         ]);
         $middleware->redirectUsersTo('/dashboard');
+        // Di VPS aplikasi berada di belakang Cloudflare Tunnel/Nginx, jadi percayai header X-Forwarded-*
+        $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

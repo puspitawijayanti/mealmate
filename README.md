@@ -307,9 +307,15 @@ http://localhost:8000
 | Role | Email | Password |
 |---|---|---|
 | Admin | admin@mealmate.test | password |
-| User | user@mealmate.test | password |
+| User (Rina Aulia, main demo) | user@mealmate.test | password |
+| User (Budi Santoso) | budi@mealmate.test | password |
+| User (Dewi Lestari) | dewi@mealmate.test | password |
+| User (Fajar Nugroho) | fajar@mealmate.test | password |
+| User (Siti Rahmawati) | siti@mealmate.test | password |
+| User (Andi Pratama) | andi@mealmate.test | password |
+| User (Nadia Putri) | nadia@mealmate.test | password |
 
-These accounts are created by the database seeders for demonstration purposes.
+These accounts are created by the database seeders for demonstration purposes. Every user account has its own recipes, weekly meal plans (last week to next week), pantry stock, shopping lists, and about six months of expenses.
 
 ---
 

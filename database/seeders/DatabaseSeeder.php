@@ -24,10 +24,14 @@ class DatabaseSeeder extends Seeder
 
         $this->seedMealPlans($users['demo'], $recipes, weeksBack: 1, weeksAhead: 1);
         foreach ($users['others'] as $user) {
-            $this->seedMealPlans($user, $recipes, weeksBack: 1, weeksAhead: 0, density: 0.45);
+            $this->seedMealPlans($user, $recipes, weeksBack: 1, weeksAhead: 1, density: 0.6);
         }
 
-        $this->seedShopping($users['demo']);
+        // Stok dapur diisi dulu supaya daftar belanja hanya berisi bahan yang kurang
+        foreach ([$users['demo'], ...$users['others']] as $user) {
+            $this->seedPantry($user);
+            $this->seedShopping($user);
+        }
         $this->seedExpenses($users['demo'], intensity: 1.0);
         foreach ($users['others'] as $user) {
             $this->seedExpenses($user, intensity: 0.4);
@@ -96,7 +100,7 @@ class DatabaseSeeder extends Seeder
 
     private function seedRecipes(array $users, array $categories): array
     {
-        [$budi, $dewi] = $users['others'];
+        [$budi, $dewi, $fajar, $siti, $andi, $nadia] = $users['others'];
 
         // [pemilik, kategori, nama, deskripsi, menit, porsi, kalori, kesulitan, publik, bahan[], langkah[]]
         $data = [
@@ -145,6 +149,42 @@ class DatabaseSeeder extends Seeder
             [$users['admin'], 'Camilan', 'Pisang Goreng Kremes', 'Pisang goreng dengan kremesan renyah di luar, lembut di dalam.', 20, 4, 320, 'mudah', true,
                 [['Pisang kepok', 6, 'buah', 9000], ['Tepung beras', 100, 'gram', 2500], ['Tepung terigu', 50, 'gram', 1000], ['Gula pasir', 2, 'sdm', 1000], ['Minyak goreng', 300, 'ml', 6000]],
                 ['Buat adonan encer dari tepung beras, terigu, gula, dan air.', 'Celupkan pisang ke adonan.', 'Goreng sambil disiram adonan agar berkremes.', 'Angkat saat kuning keemasan.']],
+            [$budi, 'Makanan Utama', 'Rendang Daging Sapi', 'Rendang Padang dimasak perlahan hingga bumbu meresap dan kering.', 180, 6, 480, 'sulit', true,
+                [['Daging sapi', 1000, 'gram', 130000], ['Kelapa parut', 2, 'butir', 20000], ['Bumbu rendang', 1, 'bungkus', 6000], ['Cabai merah', 10, 'buah', 5000], ['Serai', 2, 'batang', 1000], ['Daun jeruk', 4, 'lembar', 500], ['Lengkuas', 1, 'ruas', 1000]],
+                ['Potong daging melawan serat, sekitar 4 cm.', 'Peras kelapa parut menjadi santan kental.', 'Masak santan bersama bumbu rendang, cabai, serai, daun jeruk, dan lengkuas.', 'Masukkan daging, masak dengan api kecil sambil sesekali diaduk.', 'Lanjutkan hingga santan mengering dan bumbu berwarna coklat gelap.']],
+            [$budi, 'Sarapan', 'Bubur Ayam Kampus', 'Bubur nasi gurih dengan suwiran ayam, cakwe, dan kerupuk.', 45, 3, 350, 'sedang', true,
+                [['Beras', 150, 'gram', 2500], ['Dada ayam', 250, 'gram', 11000], ['Cakwe', 2, 'buah', 4000], ['Kecap asin', 1, 'sdm', 1000], ['Daun bawang', 2, 'batang', 1500], ['Bawang goreng', 2, 'sdm', 2000], ['Kerupuk', 1, 'bungkus', 3000]],
+                ['Masak beras dengan banyak air dan sedikit garam hingga menjadi bubur.', 'Rebus ayam, lalu suwir dagingnya.', 'Tuang bubur ke mangkuk, beri kecap asin.', 'Taburi ayam suwir, cakwe, daun bawang, bawang goreng, dan kerupuk.']],
+            [$dewi, 'Sayuran', 'Pecel Sayur Madiun', 'Aneka sayur rebus disiram sambal kacang pedas manis.', 25, 3, 290, 'mudah', true,
+                [['Bayam', 1, 'ikat', 3000], ['Kacang panjang', 1, 'ikat', 3000], ['Tauge', 100, 'gram', 2000], ['Kol', 100, 'gram', 2000], ['Bumbu pecel', 150, 'gram', 10000], ['Rempeyek', 1, 'bungkus', 6000]],
+                ['Rebus semua sayuran secara terpisah, tiriskan.', 'Larutkan bumbu pecel dengan air hangat.', 'Tata sayuran di piring, siram sambal pecel.', 'Sajikan bersama rempeyek.']],
+            [$dewi, 'Dessert', 'Klepon Gula Merah', 'Bola ketan pandan berisi gula merah cair, dibalur kelapa parut.', 40, 4, 220, 'sedang', true,
+                [['Tepung ketan', 250, 'gram', 6000], ['Gula merah', 100, 'gram', 3000], ['Kelapa parut', 1, 'butir', 10000], ['Daun pandan', 5, 'lembar', 1000]],
+                ['Blender daun pandan dengan air, saring airnya.', 'Uleni tepung ketan dengan air pandan hingga kalis.', 'Isi adonan dengan potongan gula merah, bulatkan.', 'Rebus hingga mengapung, lalu gulingkan di kelapa parut.']],
+            [$fajar, 'Makanan Utama', 'Ayam Bakar Kecap', 'Ayam bakar manis gurih dengan olesan kecap dan bumbu kuning.', 60, 4, 420, 'sedang', true,
+                [['Ayam potong', 1, 'ekor', 40000], ['Kecap manis', 5, 'sdm', 3000], ['Bawang merah', 6, 'siung', 3000], ['Bawang putih', 4, 'siung', 2000], ['Kunyit', 2, 'ruas', 1000], ['Jeruk nipis', 1, 'buah', 1000]],
+                ['Lumuri ayam dengan jeruk nipis, diamkan 10 menit.', 'Ungkep ayam dengan bumbu halus hingga air menyusut.', 'Olesi ayam dengan kecap manis.', 'Bakar di teflon atau arang sambil dibolak-balik.']],
+            [$fajar, 'Minuman', 'Wedang Jahe Serai', 'Minuman hangat penghangat badan saat musim hujan.', 15, 2, 80, 'mudah', false,
+                [['Jahe', 2, 'ruas', 2000], ['Serai', 2, 'batang', 1000], ['Gula merah', 50, 'gram', 1500], ['Daun pandan', 2, 'lembar', 500]],
+                ['Bakar jahe sebentar lalu geprek.', 'Rebus jahe, serai, pandan, dan gula merah hingga mendidih.', 'Saring dan sajikan hangat.']],
+            [$siti, 'Sup & Berkuah', 'Sop Iga Sapi', 'Sop bening iga sapi dengan wortel dan kentang, kaldunya kaya rasa.', 120, 4, 450, 'sulit', true,
+                [['Iga sapi', 750, 'gram', 90000], ['Wortel', 2, 'buah', 4000], ['Kentang', 3, 'buah', 6000], ['Bawang putih', 4, 'siung', 2000], ['Seledri', 1, 'ikat', 1500], ['Daun bawang', 2, 'batang', 1500], ['Pala bubuk', 1, 'sdt', 1000]],
+                ['Rebus iga, buang air rebusan pertama.', 'Rebus kembali iga dengan air baru hingga empuk.', 'Tumis bawang putih, masukkan ke kaldu bersama pala.', 'Tambahkan wortel dan kentang, masak hingga lunak.', 'Taburi seledri dan daun bawang.']],
+            [$siti, 'Sarapan', 'Nasi Uduk Betawi', 'Nasi gurih dimasak dengan santan dan rempah, lengkap dengan telur balado.', 50, 3, 520, 'sedang', false,
+                [['Beras', 300, 'gram', 5000], ['Kelapa parut', 1, 'butir', 10000], ['Serai', 1, 'batang', 500], ['Daun salam', 3, 'lembar', 500], ['Telur ayam', 3, 'butir', 6000], ['Cabai merah', 5, 'buah', 2500], ['Bawang goreng', 2, 'sdm', 2000]],
+                ['Masak beras dengan santan, serai, dan daun salam.', 'Rebus telur, kupas, lalu goreng sebentar.', 'Masak telur dengan sambal balado cabai merah.', 'Sajikan nasi uduk dengan telur balado dan bawang goreng.']],
+            [$andi, 'Seafood', 'Cumi Saus Padang', 'Cumi empuk dalam saus padang pedas manis yang kental.', 30, 3, 310, 'sedang', true,
+                [['Cumi', 400, 'gram', 32000], ['Saus tomat', 3, 'sdm', 2000], ['Saus sambal', 3, 'sdm', 2000], ['Bawang bombay', 1, 'buah', 3000], ['Cabai merah', 5, 'buah', 2500], ['Daun bawang', 2, 'batang', 1500]],
+                ['Bersihkan cumi, potong cincin.', 'Tumis bawang bombay dan cabai merah hingga layu.', 'Masukkan saus tomat, saus sambal, dan sedikit air.', 'Tambahkan cumi, masak sebentar agar tetap empuk.', 'Taburi daun bawang.']],
+            [$andi, 'Camilan', 'Cireng Bumbu Rujak', 'Aci goreng kenyal dengan cocolan bumbu rujak pedas manis.', 30, 4, 260, 'mudah', true,
+                [['Tepung tapioka', 250, 'gram', 4000], ['Tepung terigu', 50, 'gram', 1000], ['Bawang putih', 2, 'siung', 1000], ['Gula merah', 50, 'gram', 1500], ['Cabai rawit', 5, 'buah', 1500], ['Minyak goreng', 250, 'ml', 5000]],
+                ['Campur tapioka, terigu, bawang putih halus, dan air panas.', 'Bentuk adonan pipih.', 'Goreng hingga mengembang dan renyah.', 'Ulek gula merah dan cabai rawit untuk bumbu rujak.']],
+            [$nadia, 'Sehat & Diet', 'Pepes Tahu Jamur', 'Pepes kukus rendah minyak dengan tahu, jamur, dan kemangi.', 40, 3, 160, 'mudah', false,
+                [['Tahu putih', 4, 'buah', 4000], ['Jamur tiram', 150, 'gram', 5000], ['Kemangi', 1, 'ikat', 2000], ['Bawang merah', 4, 'siung', 2000], ['Cabai merah', 3, 'buah', 1500], ['Daun pisang', 5, 'lembar', 2000]],
+                ['Hancurkan tahu, campur dengan jamur dan bumbu halus.', 'Tambahkan daun kemangi.', 'Bungkus dengan daun pisang.', 'Kukus selama 30 menit, lalu bakar sebentar jika suka.']],
+            [$nadia, 'Minuman', 'Es Kopi Susu Gula Aren', 'Kopi susu kekinian ala kafe, lebih hemat dibuat sendiri.', 10, 2, 180, 'mudah', true,
+                [['Kopi bubuk', 2, 'sdm', 3000], ['Susu UHT', 300, 'ml', 7000], ['Gula aren cair', 3, 'sdm', 3000], ['Es batu', 1, 'bungkus', 2000]],
+                ['Seduh kopi dengan sedikit air panas.', 'Tuang gula aren ke gelas berisi es batu.', 'Tambahkan susu, lalu tuang kopi di atasnya.']],
         ];
 
         $recipes = [];
@@ -183,6 +223,8 @@ class DatabaseSeeder extends Seeder
             'camilan' => $available->filter(fn ($r) => in_array($r->category->name, ['Camilan', 'Dessert', 'Minuman'])),
         ];
 
+        $notes = ['Masak lebih banyak untuk bekal kuliah', 'Makan bareng teman kos', 'Pakai sisa bahan kemarin', 'Kurangi pedasnya', 'Siapkan bahan dari malam sebelumnya'];
+
         $start = now()->startOfWeek()->subWeeks($weeksBack);
         $end = now()->endOfWeek()->addWeeks($weeksAhead);
 
@@ -204,9 +246,47 @@ class DatabaseSeeder extends Seeder
                     'plan_date' => $date->toDateString(),
                     'meal_type' => $type,
                     'servings' => min($recipe->servings, mt_rand(1, 2)),
+                    'notes' => mt_rand(1, 100) <= 12 ? $notes[array_rand($notes)] : null,
                     'is_done' => $date->lt(today()) ? mt_rand(1, 100) <= 85 : ($date->isToday() && $type === 'sarapan'),
                 ]);
             }
+        }
+    }
+
+    private function seedPantry(User $user): void
+    {
+        // [nama, satuan, jumlah min, jumlah maks, kelipatan, stok minimum, lokasi, kedaluwarsa (hari dari sekarang) min/maks atau null]
+        $pool = [
+            ['Beras', 'kg', 1, 5, 1, 1, 'Lemari penyimpanan', null],
+            ['Telur ayam', 'butir', 2, 12, 1, 4, 'Kulkas', [5, 20]],
+            ['Minyak goreng', 'liter', 1, 4, 0.5, 1, 'Rak dapur', [60, 180]],
+            ['Bawang merah', 'gram', 1, 6, 50, 100, 'Rak dapur', [10, 30]],
+            ['Bawang putih', 'gram', 1, 4, 50, 50, 'Rak dapur', [10, 30]],
+            ['Kecap manis', 'botol', 1, 2, 1, 0, 'Rak dapur', [90, 300]],
+            ['Gula pasir', 'kg', 1, 2, 0.5, 0.5, 'Lemari penyimpanan', null],
+            ['Susu UHT', 'ml', 1, 4, 250, 250, 'Kulkas', [-2, 30]],
+            ['Mie telur', 'bungkus', 1, 3, 1, 1, 'Lemari penyimpanan', [30, 120]],
+            ['Dada ayam', 'gram', 1, 4, 250, 0, 'Freezer', [10, 40]],
+            ['Tahu putih', 'buah', 2, 8, 1, 0, 'Kulkas', [-3, 6]],
+            ['Roti tawar', 'bungkus', 1, 1, 1, 0, 'Rak dapur', [-1, 5]],
+            ['Tepung terigu', 'gram', 1, 4, 250, 250, 'Lemari penyimpanan', [60, 200]],
+            ['Kopi bubuk', 'sachet', 2, 10, 1, 3, 'Rak dapur', [60, 200]],
+            ['Kangkung', 'ikat', 1, 2, 1, 0, 'Kulkas', [-2, 3]],
+            ['Pisang', 'buah', 2, 6, 1, 0, 'Rak dapur', [1, 6]],
+        ];
+
+        $picked = collect($pool)->shuffle(mt_rand())->take(mt_rand(9, 13));
+
+        foreach ($picked as [$name, $unit, $min, $max, $step, $minimum, $location, $expiry]) {
+            $user->pantryItems()->create([
+                'name' => $name,
+                'unit' => $unit,
+                'quantity' => mt_rand($min, $max) * $step,
+                'minimum_stock' => $minimum,
+                'location' => $location,
+                'expiry_date' => $expiry ? today()->addDays(mt_rand(...$expiry))->toDateString() : null,
+                'notes' => mt_rand(1, 100) <= 20 ? 'Beli di pasar dekat kos' : null,
+            ]);
         }
     }
 
