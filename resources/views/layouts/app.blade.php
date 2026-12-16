@@ -16,6 +16,7 @@
             ['route' => 'dashboard', 'match' => 'dashboard', 'icon' => 'grid-1x2', 'active_icon' => 'grid-1x2-fill', 'label' => 'Dashboard'],
             ['route' => 'recipes.index', 'match' => 'recipes.*', 'icon' => 'journal-bookmark', 'active_icon' => 'journal-bookmark-fill', 'label' => 'Menu & Resep'],
             ['route' => 'meal-plans.index', 'match' => 'meal-plans.*', 'icon' => 'calendar-week', 'active_icon' => 'calendar-week-fill', 'label' => 'Meal Planner'],
+            ['route' => 'pantry.index', 'match' => 'pantry.*', 'icon' => 'basket2', 'active_icon' => 'basket2-fill', 'label' => 'My Pantry'],
             ['route' => 'shopping.index', 'match' => 'shopping.*', 'icon' => 'cart3', 'active_icon' => 'cart-fill', 'label' => 'Daftar Belanja'],
             ['route' => 'expenses.index', 'match' => 'expenses.*', 'icon' => 'wallet2', 'active_icon' => 'wallet-fill', 'label' => 'Pengeluaran'],
             ['route' => 'reports.index', 'match' => 'reports.*', 'icon' => 'file-earmark-pdf', 'active_icon' => 'file-earmark-pdf-fill', 'label' => 'Laporan PDF'],

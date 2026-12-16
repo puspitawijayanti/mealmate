@@ -70,6 +70,11 @@ class User extends Authenticatable
         return $this->hasMany(ShoppingItem::class);
     }
 
+    public function pantryItems(): HasMany
+    {
+        return $this->hasMany(PantryItem::class);
+    }
+
     public function expenses(): HasMany
     {
         return $this->hasMany(Expense::class);

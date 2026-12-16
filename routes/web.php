@@ -11,6 +11,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RecipeController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ShoppingItemController;
+use App\Http\Controllers\PantryController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
@@ -41,6 +42,9 @@ Route::middleware('auth')->group(function () {
     Route::put('/meal-planner/{mealPlan}', [MealPlanController::class, 'update'])->name('meal-plans.update');
     Route::patch('/meal-planner/{mealPlan}/toggle', [MealPlanController::class, 'toggle'])->name('meal-plans.toggle');
     Route::delete('/meal-planner/{mealPlan}', [MealPlanController::class, 'destroy'])->name('meal-plans.destroy');
+
+    // My Pantry
+    Route::resource('pantry', PantryController::class)->except('show');
 
     // Daftar belanja
     Route::get('/belanja', [ShoppingItemController::class, 'index'])->name('shopping.index');

@@ -409,3 +409,95 @@ footer.app-footer { color: var(--mm-muted); font-size: .8125rem; padding: 1.25re
     .stat-icon { width: 40px; height: 40px; font-size: 1.1rem; }
     .table > :not(caption) > * > * { padding: .7rem .75rem; }
 }
+
+/* ==========================================
+   MY PANTRY
+========================================== */
+
+.pantry-tip {
+    display: flex;
+    align-items: center;
+    gap: .9rem;
+    padding: 1rem 1.15rem;
+    background: linear-gradient(110deg, #effaf4, #fff8ed);
+    border: 1px solid #e4f1e8;
+    border-radius: var(--mm-radius);
+    position: relative;
+    overflow: hidden;
+}
+
+.pantry-tip::after {
+    content: '';
+    position: absolute;
+    width: 100px;
+    height: 100px;
+    right: -25px;
+    top: -48px;
+    border-radius: 50%;
+    background: rgba(16, 185, 129, .08);
+}
+
+.pantry-tip-icon,
+.pantry-food-icon {
+    width: 46px;
+    height: 46px;
+    flex: 0 0 46px;
+    display: grid;
+    place-items: center;
+    border-radius: 16px;
+    background: var(--mm-primary-soft);
+    color: var(--mm-primary-dark);
+    font-size: 1.35rem;
+}
+
+.pantry-item-card {
+    transition: transform .18s ease, box-shadow .18s ease;
+    overflow: hidden;
+}
+
+.pantry-item-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--mm-shadow-lg);
+}
+
+.pantry-quantity {
+    font-size: 1.65rem;
+    line-height: 1.2;
+    font-weight: 800;
+    letter-spacing: -.04em;
+    color: var(--mm-primary-dark);
+}
+
+.pantry-quantity span {
+    font-size: .9rem;
+    color: var(--mm-muted);
+    font-weight: 600;
+    letter-spacing: 0;
+}
+
+.pantry-meta {
+    display: grid;
+    gap: .45rem;
+    color: var(--mm-muted);
+    font-size: .8rem;
+}
+
+.pantry-meta span {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+}
+
+.pantry-meta i {
+    color: #8a9a91;
+    width: 1rem;
+}
+
+.pantry-form-intro {
+    display: flex;
+    align-items: center;
+    gap: .85rem;
+    padding: 1rem;
+    border-radius: var(--mm-radius-sm);
+    background: #f4faf6;
+}
