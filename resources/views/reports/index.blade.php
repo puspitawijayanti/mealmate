@@ -55,10 +55,10 @@
 
         <div class="col-lg-8">
             <div class="row g-3 mb-4">
-                <div class="col-6 col-md-3"><x-stat-card icon="egg-fried" label="Menu" :value="$preview['totals']['meals']" hint="{{ $preview['totals']['done'] }} dimasak" /></div>
-                <div class="col-6 col-md-3"><x-stat-card icon="cash-coin" tone="orange" label="Estimasi menu" :value="rupiah($preview['totals']['plan_cost'])" /></div>
-                <div class="col-6 col-md-3"><x-stat-card icon="cart3" tone="violet" label="Belanja" :value="rupiah($preview['totals']['shopping'])" /></div>
-                <div class="col-6 col-md-3"><x-stat-card icon="wallet2" tone="sky" label="Pengeluaran" :value="rupiah($preview['totals']['expenses'])" /></div>
+                <div class="col-6"><x-stat-card icon="egg-fried" label="Menu" :value="$preview['totals']['meals']" hint="{{ $preview['totals']['done'] }} dimasak" /></div>
+                <div class="col-6"><x-stat-card icon="cash-coin" tone="orange" label="Estimasi menu" :value="rupiah($preview['totals']['plan_cost'])" /></div>
+                <div class="col-6"><x-stat-card icon="cart3" tone="violet" label="Belanja" :value="rupiah($preview['totals']['shopping'])" /></div>
+                <div class="col-6"><x-stat-card icon="wallet2" tone="sky" label="Pengeluaran" :value="rupiah($preview['totals']['expenses'])" /></div>
             </div>
 
             <div class="card mb-4">

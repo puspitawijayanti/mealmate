@@ -8,6 +8,14 @@ The application helps users organize weekly meal plans, manage recipes, monitor 
 
 ---
 
+## Demo Video
+
+[![MealMate Demo Video](https://img.youtube.com/vi/dqeKVlqZn7Q/maxresdefault.jpg)](https://youtu.be/dqeKVlqZn7Q)
+
+Watch on YouTube: https://youtu.be/dqeKVlqZn7Q
+
+---
+
 ## Project Requirements
 
 | Requirement | Implementation |
@@ -150,6 +158,60 @@ Generate downloadable PDF reports:
 
 - User summaries.
 - Recipe catalog reports.
+
+---
+
+## Screenshots
+
+**Live demo:** https://mealmate.taile46bc0.ts.net — all screenshots are stored in [`docs/screenshots`](docs/screenshots).
+
+### Guest
+
+| Landing Page | Login |
+|---|---|
+| ![Landing page](docs/screenshots/01-landing.png) | ![Login](docs/screenshots/02-login.png) |
+| **Register** | |
+| ![Register](docs/screenshots/03-register.png) | |
+
+### User
+
+| User Dashboard | My Recipes |
+|---|---|
+| ![User dashboard](docs/screenshots/04-dashboard-user.png) | ![My recipes](docs/screenshots/05-resep.png) |
+| **Community Recipes** | **Recipe Detail** |
+| ![Community recipes](docs/screenshots/06-resep-komunitas.png) | ![Recipe detail](docs/screenshots/07-detail-resep.png) |
+| **Recipe Form (Edit)** | **Weekly Meal Planner** |
+| ![Recipe form](docs/screenshots/08-form-resep.png) | ![Meal planner](docs/screenshots/09-meal-planner.png) |
+| **My Pantry** | **Pantry Form** |
+| ![My pantry](docs/screenshots/10-pantry.png) | ![Pantry form](docs/screenshots/11-form-pantry.png) |
+| **Smart Shopping List** | **Expenses** |
+| ![Shopping list](docs/screenshots/12-daftar-belanja.png) | ![Expenses](docs/screenshots/13-pengeluaran.png) |
+| **Expense Form** | **PDF Report Page** |
+| ![Expense form](docs/screenshots/14-form-pengeluaran.png) | ![Report page](docs/screenshots/15-laporan.png) |
+| **Profile & Budget** | |
+| ![Profile](docs/screenshots/16-profil.png) | |
+
+### Admin
+
+| Admin Dashboard | Manage Users |
+|---|---|
+| ![Admin dashboard](docs/screenshots/17-dashboard-admin.png) | ![Manage users](docs/screenshots/18-admin-pengguna.png) |
+| **Add User Form** | **Manage Categories** |
+| ![Add user](docs/screenshots/19-admin-form-pengguna.png) | ![Manage categories](docs/screenshots/20-admin-kategori.png) |
+| **All Recipes (Moderation)** | **Admin Reports** |
+| ![All recipes](docs/screenshots/21-admin-semua-resep.png) | ![Admin reports](docs/screenshots/22-admin-laporan.png) |
+
+### Mobile View
+
+| Dashboard | Meal Planner | Shopping List |
+|---|---|---|
+| ![Mobile dashboard](docs/screenshots/23-mobile-dashboard.png) | ![Mobile meal planner](docs/screenshots/24-mobile-meal-planner.png) | ![Mobile shopping list](docs/screenshots/25-mobile-daftar-belanja.png) |
+
+### PDF Reports
+
+| Meal Plan & Cost Report (User) | User Summary (Admin) | Recipe Catalog (Admin) |
+|---|---|---|
+| ![Meal plan PDF](docs/screenshots/26-pdf-rencana-menu.png) | ![User summary PDF](docs/screenshots/27-pdf-admin-pengguna.png) | ![Recipe catalog PDF](docs/screenshots/28-pdf-admin-resep.png) |
 
 ---
 
