@@ -1,65 +1,438 @@
 # MealMate — Food & Meal Planner
 
-Final Project Pemrograman Berbasis Kerangka Kerja (PBKK). Aplikasi web untuk merencanakan menu makanan mingguan, menyusun daftar belanja, dan mencatat pengeluaran makan, lengkap dengan laporan PDF.
+MealMate is a web-based food and meal planning application developed as the Final Project for **Pemrograman Berbasis Kerangka Kerja (PBKK)**.
 
-**Stack:** Laravel 13 · PHP 8.4 · MySQL/MariaDB · Bootstrap 5 · Chart.js · barryvdh/laravel-dompdf
+The application helps users organize weekly meal plans, manage recipes, monitor kitchen ingredients, generate smart shopping lists, and track food expenses. By integrating meal planning with pantry inventory and unit conversion, MealMate helps users shop more efficiently, reduce unnecessary purchases, and manage their food budget.
 
-## Pemenuhan ketentuan tugas
+**Tech Stack:** Laravel 13 · PHP 8.4 · MySQL/MariaDB · Bootstrap 5 · Chart.js · barryvdh/laravel-dompdf
 
-| Ketentuan | Implementasi |
+---
+
+## Project Requirements
+
+| Requirement | Implementation |
 |---|---|
-| Framework Laravel | Laravel 13 (MVC: `app/Models`, `app/Http/Controllers`, `resources/views`) |
-| CRUD (min. 2 modul) | Resep + bahan, Meal Plan, Daftar Belanja, Pengeluaran, Kategori (admin), Pengguna (admin) |
-| Authentication | Login, register, logout (`AuthController`), rate limit login |
-| Multi role (min. 2) | `admin` & `user`, middleware `role:admin`, policy kepemilikan data |
-| Database MySQL | Migrasi di `database/migrations`, seeder data demo |
-| Laporan PDF | Rencana menu & biaya (user), Rekap pengguna & Katalog resep (admin) |
-| Dashboard statistik | Dashboard user & admin dengan kartu statistik dan grafik |
-| Pencarian & filter | Resep, daftar belanja, pengeluaran, pengguna, kategori |
-| Validasi input | Form Request + pesan validasi Bahasa Indonesia (`lang/id`) |
-| Responsif | Bootstrap 5, sidebar jadi menu offcanvas di mobile |
+| Laravel Framework | Laravel 13 using MVC architecture |
+| CRUD (minimum 2 modules) | Recipes & ingredients, Meal Plans, Shopping List, Expenses, Categories (Admin), Users (Admin), Pantry |
+| Authentication | Login, Register, Logout, and login rate limiting |
+| Multi Role (minimum 2 roles) | Admin and User, protected by role middleware and ownership policies |
+| MySQL Database | Database migrations and demo seeders |
+| PDF Reports | Meal plan & expense reports (User), user & recipe reports (Admin) |
+| Dashboard Statistics | Separate Admin and User dashboards with statistics and charts |
+| Search & Filter | Recipes, Shopping List, Expenses, Users, Categories, and Pantry |
+| Input Validation | Form Requests and Indonesian validation messages |
+| Responsive Design | Bootstrap 5 with responsive sidebar and mobile offcanvas navigation |
 
-### Fitur utama MealMate
-- **CRUD menu makanan & resep**: bahan beserta harga, estimasi biaya otomatis, foto, langkah memasak, resep publik/pribadi (komunitas).
-- **Meal planner mingguan**: sarapan, makan siang, makan malam, camilan selama 7 hari, porsi, dan tanda "sudah dimasak".
-- **Daftar belanja**: dibuat otomatis dari bahan semua menu dalam seminggu (digabung dan disesuaikan porsi), bisa ditambah manual, dicentang saat dibeli, lalu dicatat jadi pengeluaran.
-- **Pengeluaran**: kategori, filter tanggal, dan budget bulanan.
-- **Laporan PDF**: rencana menu & biaya per periode.
+---
 
-## Menjalankan di lokal (XAMPP)
+## Main Features
 
-1. Jalankan **MySQL** dari XAMPP Control Panel, lalu buat database `mealmate`.
-2. Di folder project:
-   ```bash
-   composer install
-   cp .env.example .env        # sesuaikan DB_* bila perlu
-   php artisan key:generate
-   php artisan migrate --seed
-   php artisan storage:link
-   php artisan serve
-   ```
-3. Buka http://localhost:8000
+### 1. Authentication & Multi Role
 
-### Akun demo
+- User registration, login, and logout.
+- Two user roles: Admin and User.
+- Role-based access control using middleware.
+- Data ownership protection to ensure users can only manage their own data.
+- Login rate limiting for additional security.
+
+### 2. Recipe Management
+
+- Create, read, update, and delete recipes.
+- Manage recipe ingredients and their quantities.
+- Record ingredient prices and automatically calculate estimated recipe costs.
+- Upload recipe images.
+- Add cooking instructions and serving portions.
+- Set recipes as public or private to support recipe sharing.
+- Search and filter recipes by category.
+
+### 3. Weekly Meal Planner
+
+- Organize meals for seven days.
+- Plan breakfast, lunch, dinner, and snacks.
+- Select recipes and adjust serving portions.
+- Mark meals as cooked.
+- Calculate ingredient requirements based on planned meals.
+
+### 4. My Pantry
+
+My Pantry helps users manage ingredients already available in their kitchens.
+
+Features include:
+
+- Add, view, edit, and delete pantry ingredients.
+- Record ingredient quantities and units.
+- Set minimum stock thresholds.
+- Monitor ingredient availability.
+- Record expiration dates.
+- Specify storage locations, such as refrigerator, freezer, and kitchen shelves.
+- Display automatic stock and expiration statuses.
+
+**Automatic pantry status indicators:**
+
+| Status | Description |
+|---|---|
+| Safe | Stock is sufficient and ingredient has not expired |
+| Low Stock | Quantity has reached the minimum stock threshold |
+| Expiring Soon | Ingredient will expire within the next 7 days |
+| Expired | Ingredient has passed its expiration date |
+
+### 5. Smart Shopping List
+
+Smart Shopping List integrates the Weekly Meal Planner with My Pantry to calculate the ingredients that actually need to be purchased.
+
+Instead of listing every ingredient required by a recipe, the system compares recipe requirements with the user's existing pantry inventory.
+
+Features include:
+
+- Automatically generate shopping lists from weekly meal plans.
+- Retrieve available ingredients from the user's pantry inventory.
+- Combine matching ingredient requirements.
+- Calculate ingredient shortages after subtracting available stock.
+- Automatically exclude ingredients that are already sufficient.
+- Convert compatible measurement units before calculating quantities.
+- Display estimated shopping costs based on remaining requirements.
+- Add shopping items manually.
+- Mark items as purchased.
+- Record purchased items as expenses.
+
+**Supported unit conversions:**
+
+| Category | Conversion |
+|---|---|
+| Weight | 1 kg = 1,000 g |
+| Weight | 1 g = 1,000 mg |
+| Weight | 1 ons = 100 g |
+| Volume | 1 liter = 1,000 ml |
+| Volume | 1 ml = 1 cc |
+| Volume | 1 tablespoon = 15 ml |
+| Volume | 1 teaspoon = 5 ml |
+| Quantity | 1 dozen = 12 pieces |
+
+The system uses standardized base units to compare compatible quantities. Units from different dimensions, such as grams and milliliters, are not automatically converted.
+
+### 6. Budget & Expense Tracking
+
+- Record food-related expenses.
+- Organize expenses by category.
+- Filter expenses by date.
+- Set and monitor monthly food budgets.
+- View estimated and actual spending.
+- Record purchased shopping list items as expenses.
+
+### 7. Dashboard Statistics
+
+**User Dashboard**
+
+- Recipe statistics.
+- Weekly meal plan summary.
+- Shopping progress.
+- Monthly budget overview.
+- Food expense statistics.
+- Charts and recent activities.
+
+**Admin Dashboard**
+
+- User statistics.
+- Recipe and category statistics.
+- Application activity overview.
+- Administrative reports.
+
+### 8. PDF Reports
+
+Generate downloadable PDF reports:
+
+**User Reports**
+
+- Weekly or period-based meal plans.
+- Estimated meal and shopping costs.
+
+**Admin Reports**
+
+- User summaries.
+- Recipe catalog reports.
+
+---
+
+## Technology & Architecture
+
+| Component | Technology |
+|---|---|
+| Backend Framework | Laravel 13 |
+| Programming Language | PHP 8.4 |
+| Database | MySQL / MariaDB |
+| Frontend | HTML, CSS, JavaScript |
+| UI Framework | Bootstrap 5 |
+| Charts | Chart.js |
+| PDF Generator | barryvdh/laravel-dompdf |
+| Version Control | Git & GitHub |
+
+The application follows Laravel's MVC architecture:
+
+```text
+app/
+├── Http/
+│   ├── Controllers/
+│   ├── Middleware/
+│   └── Requests/
+├── Models/
+├── Policies/
+└── Services/
+    ├── ShoppingListGenerator.php
+    └── UnitConverter.php
+
+database/
+├── migrations/
+└── seeders/
+
+resources/
+└── views/
+    ├── admin/
+    ├── auth/
+    ├── dashboard/
+    ├── recipes/
+    ├── meal-plans/
+    ├── shopping/
+    ├── pantry/
+    ├── expenses/
+    └── reports/
+
+routes/
+└── web.php
+
+tests/
+├── Feature/
+└── Unit/
+```
+
+---
+
+## Running Locally
+
+### Requirements
+
+- PHP 8.4 or later.
+- Composer.
+- MySQL or MariaDB.
+- Node.js and npm (for frontend asset compilation).
+
+### Installation
+
+**1. Clone the repository**
+
+```bash
+git clone https://github.com/puspitawijayanti/mealmate.git
+cd mealmate
+```
+
+**2. Install PHP dependencies**
+
+```bash
+composer install
+```
+
+**3. Create the environment file**
+
+For Windows CMD:
+
+```cmd
+copy .env.example .env
+```
+
+For PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+**4. Generate the application key**
+
+```bash
+php artisan key:generate
+```
+
+**5. Create the database**
+
+Create a MySQL database named:
+
+```sql
+CREATE DATABASE mealmate;
+```
+
+Configure the database connection in `.env`:
+
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=mealmate
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+Adjust the credentials according to your local environment.
+
+**6. Run database migrations and seeders**
+
+```bash
+php artisan migrate --seed
+```
+
+**7. Create the storage symbolic link**
+
+```bash
+php artisan storage:link
+```
+
+**8. Install and compile frontend assets**
+
+```bash
+npm install
+npm run build
+```
+
+**9. Start the Laravel development server**
+
+```bash
+php artisan serve
+```
+
+Open the application at:
+
+http://localhost:8000
+
+---
+
+## Demo Accounts
+
 | Role | Email | Password |
 |---|---|---|
 | Admin | admin@mealmate.test | password |
 | User | user@mealmate.test | password |
 
+These accounts are created by the database seeders for demonstration purposes.
+
+---
+
 ## Testing
-Test memakai database MySQL `mealmate_test` (lihat `phpunit.xml`), jadi buat database itu dulu:
+
+The application includes automated tests for application features and unit conversion logic.
+
+Run the complete test suite:
+
 ```bash
 php artisan test
 ```
 
-## Deploy ke VPS (ringkas)
-Ubuntu + Nginx + PHP-FPM 8.3+ (ekstensi `mbstring xml curl zip mysql gd bcmath intl`) + MySQL + Composer:
+Run Pantry feature tests:
+
 ```bash
-git clone https://github.com/puspitawijayanti/mealmate.git /var/www/mealmate && cd /var/www/mealmate
+php artisan test --filter=PantryTest
+```
+
+Run unit conversion tests:
+
+```bash
+php artisan test --filter=UnitConverterTest
+```
+
+The test environment uses a separate MySQL database named `mealmate_test`, as configured in `phpunit.xml`.
+
+Create the testing database before running the tests:
+
+```sql
+CREATE DATABASE mealmate_test;
+```
+
+**Smart Shopping List conversion examples:**
+
+| Input | Expected Result |
+|---|---|
+| 0.5 kg | 500 g |
+| 1 liter | 1,000 ml |
+| 2 dozen | 24 pieces |
+| 2 tbsp | 30 ml |
+
+---
+
+## Deployment to VPS
+
+The application can be deployed to an Ubuntu VPS using Nginx, PHP-FPM, MySQL, and Composer.
+
+**Server requirements:**
+
+- Ubuntu Linux.
+- PHP 8.4+ with required extensions.
+- MySQL or MariaDB.
+- Composer.
+- Nginx.
+- Node.js and npm.
+
+**Basic deployment steps:**
+
+```bash
+git clone https://github.com/puspitawijayanti/mealmate.git /var/www/mealmate
+
+cd /var/www/mealmate
+
 composer install --no-dev --optimize-autoloader
-cp .env.example .env   # APP_ENV=production, APP_DEBUG=false, APP_URL, DB_*
-php artisan key:generate && php artisan migrate --seed --force && php artisan storage:link
-php artisan config:cache && php artisan route:cache && php artisan view:cache
+
+cp .env.example .env
+```
+
+Configure production environment variables:
+
+```env
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://your-domain.com
+
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=mealmate
+DB_USERNAME=your_database_user
+DB_PASSWORD=your_database_password
+```
+
+Generate the application key and run migrations:
+
+```bash
+php artisan key:generate
+
+php artisan migrate --force
+
+php artisan storage:link
+```
+
+Build frontend assets:
+
+```bash
+npm install
+npm run build
+```
+
+Optimize Laravel:
+
+```bash
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+```
+
+Set the appropriate permissions:
+
+```bash
 chown -R www-data:www-data storage bootstrap/cache
 ```
-Arahkan `root` Nginx ke folder `public/`.
+
+Configure Nginx to point to the Laravel `public/` directory.
+
+**Important:** Do not use demo seeders in production. Configure a production database and administrator account securely.
+
+---
+
+## Project Repository
+
+GitHub: https://github.com/puspitawijayanti/mealmate
+
+**MealMate — Plan Your Meals, Manage Your Pantry, Shop Smarter.**
